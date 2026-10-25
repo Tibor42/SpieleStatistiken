@@ -1,4 +1,33 @@
 <resources>
     <string name="allgemein_titel">Spiele Statistiken</string>
-    <string name="einstellungen_settings">Einstellungen</string>
+    <string name="allgemein_settings">Einstellungen</string>
+
+    <string name="neues_event_screen_titel">Neues Spiel eintragen</string>
+    <string name="neues_event_screen_info_spieltyp_fehlt">Bitte zuerst einen Spieltyp anlegen.</string>
+    <string name="neues_event_screen_select_type_text">Spieltyp:</string>
+    <string name="neues_event_screen_btn_startet_spiel">Spiel-Beginn jetzt</string>
+    <string name="neues_event_screen_label_beginn">Beginn: %1$s Uhr</string>
+    <string name="neues_event_screen_btn_endet_spiel">Spiel-Ende jetzt</string>
+    <string name="neues_event_screen_label_ende">Spiel-Ende um: %1$s Uhr</string>
+    <string name="neues_event_screen_label_input_anzahl_spiele">Anzahl Einzelspiele</string>
+    <string name="neues_event_screen_info_anzahl_spiele">wird verwendet um die Anzahl an Runden in einem Spiel zu berechnen</string>
+    <string name="neues_event_screen_text_spieler_wahl">Teilnehmer auswählen:</string>
+    <string name="neues_event_screen_input_scores">Punkte eingeben:</string>
+    <string name="neues_event_screen_save_success">Spieldaten gespeichert!</string>
+    <string name="neues_event_screen_btn_speichern">Spieldaten speichern</string>
+
+    <string name="fehler_kein_datum">Bitte Datum angeben</string>
+    <string name="fehler_datum_format">Datum ungültig (Format: TT.MM.JJJJ)</string>
+    <string name="fehler_datum_in_zukunft">Datum darf nicht in der Zukunft liegen</string>
+    <string name="fehler_einzelspiele_fehlt">Bitte gültige Anzahl an Einzelspielen angeben</string>
+    <string name="fehler_minimum_spieler_anzahl">Mindestens 2 Spieler auswählen</string>
+    <string name="fehler_punkte_fehlen">Bitte für alle Spieler Punkte eintragen</string>
+    <string name="fehler_kein_spiel_typ">Bitte einen Spieltyp auswählen</string>
+
+    <string name="spieler_titel_spieler_verwalten">Spieler verwalten</string>
+    <string name="spieler_label_vorname">Vorname</string>
+    <string name="spieler_label_nachname">Nachname</string>
+    <string name="spieler_label_spieler_anlegen">Spieler speichern</string>
+    <string name="spieler_content_desc_details">Details</string>
+    <string name="neues_event_screen_datum_format_display">Datum (TT.MM.JJJJ)</string>
 </resources>

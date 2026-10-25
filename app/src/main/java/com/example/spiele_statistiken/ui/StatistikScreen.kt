@@ -33,27 +33,34 @@ fun StatistikScreen(
     viewModel: SpielerStatistikViewModel,
     innerPadding: PaddingValues
 ) {
-    val alleSpieler by viewModel.spielerListe.collectAsStateWithLifecycle()
+    val alleSpieler: List<Spieler>? = viewModel.spielerListe.collectAsStateWithLifecycle().value
     val alleSpielTypen by viewModel.spielTypListe.collectAsStateWithLifecycle()
 
     val alleEvents by viewModel.alleEvents.collectAsStateWithLifecycle(emptyList())
     val alleTeilnehmerMitTyp by viewModel.alleTeilnehmerMitTyp.collectAsStateWithLifecycle(initialValue = emptyList<TeilnehmerMitTyp>())
 
-
-    val statistiken = remember(alleSpieler, alleEvents, alleTeilnehmerMitTyp, alleSpielTypen) {
-        berechneStatistiken(alleSpieler, alleTeilnehmerMitTyp, alleSpielTypen)
-    }
-
-    if (alleSpieler.isEmpty()) {
+    if (alleSpieler.isNullOrEmpty()) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             contentAlignment = Alignment.Center
         ) {
-            Text("Noch keine Daten vorhanden.")
+            // null => Daten noch nicht geladen
+            if (alleSpieler == null ) {
+                Text("Noch keine Daten geladen.")
+                // TODO: Lade-Indikator anzeigen?
+            } else {
+                // Liste ist leer => keine Spieler angelegt
+                Text("Noch keine Spieler angelegt - Auf der Neues Eventseite (später: über die Einstellung) können neue Spieler angelegt werden.")
+
+            }
         }
         return
+    }
+
+    val statistiken = remember(alleSpieler, alleEvents, alleTeilnehmerMitTyp, alleSpielTypen) {
+        berechneStatistiken(alleSpieler, alleTeilnehmerMitTyp, alleSpielTypen)
     }
 
     LazyColumn(

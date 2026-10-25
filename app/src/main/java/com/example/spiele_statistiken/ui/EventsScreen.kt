@@ -24,9 +24,13 @@ fun EventsScreen(
 ) {
     val alleEvents by viewModel.alleEvents.collectAsStateWithLifecycle(emptyList())
 
-    val alleSpieler by viewModel.spielerListe.collectAsStateWithLifecycle()
+    // val alleSpieler by viewModel.spielerListe.collectAsStateWithLifecycle()
+    val alleSpieler: List<Spieler>? = viewModel.spielerListe.collectAsStateWithLifecycle().value
     val alleSpielTypen by viewModel.spielTypListe.collectAsStateWithLifecycle()
 
+    if (alleSpieler.isNullOrEmpty()) {
+        return
+    }
     if (alleEvents.isEmpty()) {
         Box(
             modifier = Modifier

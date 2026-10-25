@@ -58,7 +58,7 @@ fun EinstellungenScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(stringResource( R.string.einstellungen_settings ), style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource( R.string.allgemein_settings ), style = MaterialTheme.typography.headlineSmall)
 
         // ---------- Bereich A: aktueller Sync-Status (immer sichtbar) ----------
         Card(modifier = Modifier.fillMaxWidth()) {

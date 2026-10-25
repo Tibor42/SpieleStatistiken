@@ -7,15 +7,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.spiele_statistiken.data.SpielTyp
+import com.example.spiele_statistiken.R
+import com.example.spiele_statistiken.data.Spieler
 import com.example.spiele_statistiken.viewmodel.SpielerStatistikViewModel
 import java.time.LocalDate
 import java.time.LocalTime
@@ -27,7 +28,7 @@ fun NeuesEventScreen(
     innerPadding: PaddingValues,
     onSpielerClick: (Long) -> Unit
 ) {
-    val alleSpieler by viewModel.spielerListe.collectAsStateWithLifecycle()
+    val alleSpieler: List<Spieler>? = viewModel.spielerListe.collectAsStateWithLifecycle().value
     val ausgewaehlt by viewModel.ausgewaehlteSpieler.collectAsStateWithLifecycle()
     val alleSpielTypen by viewModel.spielTypListe.collectAsStateWithLifecycle()
     val ausgewaehlterSpielTyp by viewModel.ausgewaehlterSpielTyp.collectAsStateWithLifecycle()
@@ -37,10 +38,14 @@ fun NeuesEventScreen(
     var endzeit by remember { mutableStateOf("") }
     var anzahlSpiele by remember { mutableStateOf("") }
     var punkte by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
-    var fehler by remember { mutableStateOf("") }
-    var erfolg by remember { mutableStateOf(false) }
+    var fehler: Int? by remember { mutableStateOf<Int?>(null) }
+    var erfolg: Boolean by remember { mutableStateOf(false) }
 
+    val spielMitRunden: Boolean = ausgewaehlterSpielTyp?.rundenRelevant == true
 
+    if (alleSpieler == null) {
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -52,12 +57,12 @@ fun NeuesEventScreen(
         ,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("Neues Spiel-Event", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.neues_event_screen_titel), style = MaterialTheme.typography.headlineSmall)
 
         if (alleSpielTypen.isEmpty()) {
-            Text( "Bitte zuerst einen Spiel-Typ anlegen.", color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.neues_event_screen_info_spieltyp_fehlt), color = MaterialTheme.colorScheme.error)
         } else {
-            Text("Spiel-Typ:", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.neues_event_screen_select_type_text), style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -73,7 +78,7 @@ fun NeuesEventScreen(
         OutlinedTextField(
             value = datum,
             onValueChange = { datum = it },
-            label = { Text("Datum (TT.MM.JJJJ)") },
+            label = { Text(stringResource(R.string.neues_event_screen_datum_format_display)) },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -82,7 +87,7 @@ fun NeuesEventScreen(
                 onClick = { startzeit = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(if (startzeit.isEmpty()) "Spiel-Beginn jetzt" else "Beginn: $startzeit Uhr")
+                Text(if (startzeit.isEmpty()) stringResource(R.string.neues_event_screen_btn_startet_spiel) else stringResource(R.string.neues_event_screen_label_beginn,startzeit) )
             }
 
             Button(
@@ -90,20 +95,22 @@ fun NeuesEventScreen(
                 modifier = Modifier.weight(1f),
                 enabled = startzeit.isNotEmpty()
             ) {
-                Text(if (endzeit.isEmpty()) "Spiel-Ende jetzt" else "Ende: $endzeit Uhr")
+                Text(if (endzeit.isEmpty()) stringResource(R.string.neues_event_screen_btn_endet_spiel) else stringResource(R.string.neues_event_screen_label_ende, endzeit) )
             }
 
         }
 
-        OutlinedTextField(
-            value = anzahlSpiele,
-            onValueChange = { anzahlSpiele = it },
-            label = { Text("Anzahl Spiele") },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Text("Teilnehmer auswählen (3–5):", style = MaterialTheme.typography.titleMedium)
+        if ( spielMitRunden) {
+            OutlinedTextField(
+                value = anzahlSpiele,
+                onValueChange = { anzahlSpiele = it },
+                label = { Text(stringResource(R.string.neues_event_screen_label_input_anzahl_spiele)) },
+                supportingText = { Text(stringResource(R.string.neues_event_screen_info_anzahl_spiele)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        Text(stringResource(R.string.neues_event_screen_text_spieler_wahl), style = MaterialTheme.typography.titleMedium)
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,8 +126,8 @@ fun NeuesEventScreen(
             }
         }
 
-        if (ausgewaehlt.size >= 3) {
-            Text("Punkte eingeben:", style = MaterialTheme.typography.titleMedium)
+        if (ausgewaehlt.size >= 2) {
+            Text(stringResource(R.string.neues_event_screen_input_scores), style = MaterialTheme.typography.titleMedium)
             alleSpieler.filter { ausgewaehlt.contains(it.id) }.forEach { spieler ->
                 OutlinedTextField(
                     value = punkte[spieler.id] ?: "",
@@ -132,39 +139,45 @@ fun NeuesEventScreen(
             }
         }
 
-        if (fehler.isNotEmpty()) {
-            Text(fehler, color = MaterialTheme.colorScheme.error)
+        fehler?.let {
+            Text(stringResource(it), color = MaterialTheme.colorScheme.error)
         }
 
         if (erfolg) {
-            Text("Event gespeichert!", color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.neues_event_screen_save_success), color = MaterialTheme.colorScheme.primary)
         }
 
         Button(
             onClick = {
-                fehler = ""
+                fehler = null
                 erfolg = false
-                val spiele = anzahlSpiele.toIntOrNull()
-                if (datum.isBlank()) { fehler = "Bitte Datum angeben"; return@Button }
+
+                val spiele: Int? =  if (spielMitRunden) anzahlSpiele.toIntOrNull() else 1
+
+                if (datum.isBlank()) { fehler = R.string.fehler_kein_datum; return@Button }
                 val datumParsed = try {
                     LocalDate.parse(datum, DateTimeFormatter.ofPattern("dd.MM.yyyy"))
                 } catch (e: Exception) {
-                    fehler = "Datum ungültig (Format: TT.MM.JJJJ)"
+                    fehler = R.string.fehler_datum_format
                     return@Button
                 }
                 if (datumParsed.isAfter(LocalDate.now())) {
-                    fehler = "Datum darf nicht in der Zukunft liegen"
+                    fehler = R.string.fehler_datum_in_zukunft
                     return@Button
                 }
-                if (spiele == null || spiele < 1) { fehler = "Bitte gültige Spielanzahl angeben"; return@Button }
 
-                if (ausgewaehlt.size < 3) { fehler = "Mindestens 3 Spieler auswählen"; return@Button }
+                if (spiele == null || spiele < 1) { fehler =
+                    R.string.fehler_einzelspiele_fehlt; return@Button }
+
+                if (ausgewaehlt.size < 2) { fehler =
+                    R.string.fehler_minimum_spieler_anzahl; return@Button }
                 val teilnehmerMap = ausgewaehlt.associateWith { id ->
                     punkte[id]?.trim()?.toIntOrNull() ?: -1
                 }
-                if (teilnehmerMap.values.any { it < 0 }) { fehler = "Bitte alle Punkte eintragen"; return@Button }
+                if (teilnehmerMap.values.any { it < 0 }) { fehler =
+                    R.string.fehler_punkte_fehlen; return@Button }
                 if (ausgewaehlterSpielTyp == null) {
-                    fehler = "Bitte einen Spiel-Typ auswaehlen"
+                    fehler = R.string.fehler_kein_spiel_typ
                     return@Button
                 }
                 viewModel.eventHinzufuegen(datum, spiele, startzeit, endzeit, teilnehmerMap, ausgewaehlterSpielTyp!!.id)
@@ -176,12 +189,12 @@ fun NeuesEventScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Event speichern")
+            Text(stringResource(R.string.neues_event_screen_btn_speichern))
         }
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-        Text("Spieler verwalten", style = MaterialTheme.typography.titleMedium)
+        // wird umziehen daher ressourcen-schema etwas anders
+        Text(stringResource(R.string.spieler_titel_spieler_verwalten), style = MaterialTheme.typography.titleMedium)
 
         var neuerVorname by remember { mutableStateOf("") }
         var neuerNachname by remember { mutableStateOf("") }
@@ -193,13 +206,13 @@ fun NeuesEventScreen(
             OutlinedTextField(
                 value = neuerVorname,
                 onValueChange = { neuerVorname = it },
-                label = { Text("Vorname") },
+                label = { Text(stringResource(R.string.spieler_label_vorname)) },
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
                 value = neuerNachname,
                 onValueChange = { neuerNachname = it },
-                label = { Text("Nachname") },
+                label = { Text(stringResource(R.string.spieler_label_nachname)) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -214,7 +227,7 @@ fun NeuesEventScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Spieler hinzufügen")
+            Text(stringResource(R.string.spieler_label_spieler_anlegen))
         }
 
         alleSpieler.forEach { spieler ->
@@ -228,7 +241,7 @@ fun NeuesEventScreen(
                 Text("${spieler.vorname} ${spieler.nachname}".trim())
                 Icon(
                     Icons.Filled.ArrowForward,
-                    contentDescription = "Details",
+                    contentDescription = stringResource(R.string.spieler_content_desc_details),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

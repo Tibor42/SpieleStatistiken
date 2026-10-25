@@ -25,7 +25,8 @@ fun SpielerDetailScreen(
     onBack: () -> Unit
 ) {
 
-    val alleSpieler by viewModel.spielerListe.collectAsStateWithLifecycle()
+    val alleSpieler: List<Spieler> =
+        viewModel.spielerListe.collectAsStateWithLifecycle().value ?: return
 
     val alleEvents by viewModel.alleEvents.collectAsStateWithLifecycle(emptyList())
     val alleTeilnehmer by viewModel.alleTeilnehmer.collectAsStateWithLifecycle(emptyList())

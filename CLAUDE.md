@@ -95,10 +95,66 @@ fehlt.
 
 **Schritt 5 — internationalisierung.** Texte mehrsprachig anbieten (Englisch und Deutsch)
 
-**Schritt 6: echte Room-Migrationen schreiben**
+**Schritt 6 — Umbau Spieler-Verwaltung.** Spieler-Verwalten und neuen Spieler hinzufügen aus dem Neues Spiel-Event Screen entfernen und über die Einstellungen umsetzen - als eigene Seite (wie Spiel-Typen verwalten) und in "Einstellungen" einen Button / Link
+Dann könnte S.Typen (Spiel Typen = "Spiel-Typen verwalten") auch in dieses Menu und in der Navigation verblieben: Neues Event | Events | Statistik | Einstellungen (Verwaltung? oder ein Burger-Icon?)
+Eventuell mit Schritt 7 Tauschen wenn die Sync-Überarbeitung für die Spieler-Verwaltung eine Rolle spielt?
 
-**Schritt 7 — später.** OCR-/KI-Auswertung handschriftlicher Spielzettel per
-Foto. Mehrstufig und aufwendig, bewusst ans Ende geschoben.
+**Schritt 7 — offen: Sync-Überarbeitung (Local-first konsequent umsetzen).**
+Aktuell überlagert der Online-Modus nur die StateFlows mit Remote-Daten,
+Room bleibt unberührt. Das widerspricht dem Local-first-Prinzip.
+Die SQL-Skripte liegen im Hauptordner (SpieleStatistiken) im Ordner sql-skripte (nur Strukturen, keine Daten)
+
+Getroffene Entscheidungen:
+- Ladereihenfolge: zuerst Room anzeigen, dann Netzwerk abrufen. Ohne
+  Netzantwort bleibt es bei den lokalen Daten.
+- Remote-Daten werden in Room geschrieben, die UI hängt ausschließlich an
+  den Room-Flows.
+- Konfliktauflösung: "last write wins" pro Datensatz über einen
+  Änderungszeitstempel. Neuere Netzwerkdaten überschreiben Room, neuere
+  lokale Daten werden hochgeladen.
+- Gleichzeitiges Anlegen desselben Spielers auf zwei Geräten wird bewusst
+  nicht behandelt.
+- Den Änderungszeitstempel setzt der Server (Spalte als `DATETIME`, nicht
+  `TIMESTAMP`: 2038-Grenze, Zeitzonen-Umrechnung). Folge: Bei Offline-
+  Änderungen zählt der Zeitpunkt des Hochladens, nicht der Änderung.
+- Zusätzlich lokales Dirty-Flag in Room für noch nicht hochgeladene
+  Änderungen. Server-Zeitstempel erkennt neuere Remote-Daten, Dirty-Flag
+  schützt lokale Änderungen vor dem Überschreiben — beide werden gebraucht.
+- Beginn und Ende eines Events werden `DATETIME` statt getrennter
+  Zeit-Strings (Spiele über Mitternacht). Angezeigt wird weiterhin nur die
+  Uhrzeit.
+- Nicht erfasste Zeiten sind `null`, nicht `""` — in MySQL und in Room.
+- Datum/Zeit in einem sortierbaren Format speichern. Aktuell ist `datum`
+  ein `dd.MM.yyyy`-String; `ORDER BY datum` (`Daos.kt`,
+  `events_abrufen.php`) sortiert dadurch nach Tag statt chronologisch.
+  Bestehende Werte in der Migration umrechnen. Eingabe-/Anzeigeformat
+  bleibt davon getrennt (siehe Schritt 8).
+- Alle MySQL-Tabellen auf `utf8mb4` umstellen (bisher nur `login_errors`
+  und `passwort_resets`).
+- `SpielEvent.anzahlSpiele` hat kein `@ColumnInfo` und heißt in Room
+  camelCase — in der Migration auf `anzahl_spiele` umstellen.
+
+Noch zu klären:
+- Stabile, geräteunabhängige Identität für Spieler, Spieltypen und Events
+  (Room-IDs sind autoGenerate und weichen von Server-IDs ab). Identität
+  und Änderungserkennung nicht über denselben Mechanismus lösen.
+- Ist die Spalte `datum` neben `DATETIME`-Beginn noch nötig (Beginn ist
+  optional)?
+- Speicherformat für Datum/Zeit in Room (SQLite kennt kein DATETIME:
+  ISO-Text oder Epoch-Zahl, ggf. TypeConverter).
+- Braucht `spiel_event_teilnehmer` einen eigenen Änderungszeitstempel, oder
+  ändert eine Punktekorrektur den Zeitstempel des Events?
+- Umgang mit Löschungen (Unterscheidung "gelöscht" vs. "nie hochgeladen").
+- Fremdschlüssel in `SpielEventTeilnehmer` auf geräteübergreifend gültige
+  Spieler-IDs umstellen.
+- Mehrfache Collector in `datenLaden()` vermeiden (wird bei jedem Aufruf
+  erneut gestartet).
+
+Voraussetzung: Die neuen Spalten sind eine Schemaänderung. Dafür erste
+echte Room-Migration schreiben, statt `fallbackToDestructiveMigration`
+zu nutzen.
+
+**Schritt 8 - Feinschliff** Datumseingabe international machen (auch MM/DD/YYYY akzeptieren etc.)
 
 ## Bekannte Fallstricke
 

@@ -54,8 +54,8 @@ class SpielerStatistikViewModel(application: Application) : AndroidViewModel(app
     private val _syncModus = MutableStateFlow("lokal")
     val syncModus: StateFlow<String> = _syncModus
 
-    private val _spielerListe = MutableStateFlow<List<Spieler>>(emptyList())
-    val spielerListe: StateFlow<List<Spieler>> = _spielerListe
+    private val _spielerListe = MutableStateFlow<List<Spieler>?>(null)
+    val spielerListe: StateFlow<List<Spieler>?> = _spielerListe
 
     private val _spielTypListe = MutableStateFlow<List<SpielTyp>>(emptyList())
     val spielTypListe: StateFlow<List<SpielTyp>> = _spielTypListe

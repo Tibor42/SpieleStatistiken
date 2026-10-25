@@ -1,4 +1,33 @@
 <resources>
-    <string name="allgemein_titel">Statistics for Games</string>
-    <string name="einstellungen_settings">Options</string>
+    <string name="allgemein_titel">Game Statistics</string>
+    <string name="allgemein_settings">Settings</string>
+
+    <string name="neues_event_screen_titel">Enter new game scores</string>
+    <string name="neues_event_screen_info_spieltyp_fehlt">Please create a game type first.</string>
+    <string name="neues_event_screen_select_type_text">Game type:</string>
+    <string name="neues_event_screen_btn_startet_spiel">Set game start now</string>
+    <string name="neues_event_screen_label_beginn">Start: %1$s</string>
+    <string name="neues_event_screen_btn_endet_spiel">Set time of game end</string>
+    <string name="neues_event_screen_label_ende">End: %1$s</string>
+    <string name="neues_event_screen_label_input_anzahl_spiele">Number of hands</string>
+    <string name="neues_event_screen_info_anzahl_spiele">Used for calculating number of rounds in a game</string>
+    <string name="neues_event_screen_text_spieler_wahl">Choose players:</string>
+    <string name="neues_event_screen_input_scores">Enter scores:</string>
+    <string name="neues_event_screen_save_success">Scores saved</string>
+    <string name="neues_event_screen_btn_speichern">Save game</string>
+
+    <string name="fehler_kein_datum">Please enter a date</string>
+    <string name="fehler_datum_format">Invalid Date (Format: DD.MM.YYYY)</string>
+    <string name="fehler_datum_in_zukunft">Dates in the future are not allowed</string>
+    <string name="fehler_einzelspiele_fehlt">Please enter the number of hands played.</string>
+    <string name="fehler_minimum_spieler_anzahl">Select at least two players.</string>
+    <string name="fehler_punkte_fehlen">Enter scores for all players</string>
+    <string name="fehler_kein_spiel_typ">You need to select the type of game played.</string>
+
+    <string name="spieler_titel_spieler_verwalten">Manage players</string>
+    <string name="spieler_label_vorname">Firstname</string>
+    <string name="spieler_label_nachname">Lastname</string>
+    <string name="spieler_label_spieler_anlegen">Save player</string>
+    <string name="spieler_content_desc_details">Details</string>
+    <string name="neues_event_screen_datum_format_display">Date (DD.MM.YYYY)</string>
 </resources>
