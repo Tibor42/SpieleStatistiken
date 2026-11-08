@@ -32,6 +32,7 @@ import com.example.spiele_statistiken.ui.theme.SpieleStatistikenTheme
 import com.example.spiele_statistiken.viewmodel.SpielerStatistikViewModel
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material.icons.filled.Casino
+import androidx.compose.ui.res.stringResource
 import com.example.spiele_statistiken.ui.AboutScreen
 import com.example.spiele_statistiken.ui.EinstellungenScreen
 
@@ -101,31 +102,32 @@ fun BottomNavBar(navController: NavHostController) {
     NavigationBar {
         NavigationBarItem(
             icon = { Icon(Icons.Filled.Add, contentDescription = "Neuen Spielstand erfassen") },
-            label = { Text("N. Event") },
+            label = { Text(stringResource(R.string.nav_neues_spiel)) },
             selected = aktuelleRoute == "neues_event",
             onClick = { navController.navigate("neues_event") }
         )
         NavigationBarItem(
             icon = { Icon(Icons.Filled.List, contentDescription = "Events") },
-            label = { Text("Events") },
+            label = { Text(stringResource(R.string.nav_spiele)) },
             selected = aktuelleRoute == "events",
             onClick = { navController.navigate("events") }
         )
         NavigationBarItem(
             icon = { Icon(Icons.Filled.Star, contentDescription = "Statistik") },
-            label = { Text("Statistik") },
+            label = { Text(stringResource(R.string.nav_statistik)) },
             selected = aktuelleRoute == "statistik",
             onClick = { navController.navigate("statistik") }
         )
+        // ToDo: move to Einstellungen / settings:
         NavigationBarItem(
             icon = { Icon(Icons.Filled.Casino, contentDescription = "Spiel-Typen") },
-            label = { Text("S. Typen") },
+            label = { Text(stringResource(R.string.nav_spiel_typen)) },
             selected = aktuelleRoute == "spiel_typen",
             onClick = { navController.navigate("spiel_typen") }
         )
         NavigationBarItem(
             icon = { Icon(Icons.Filled.Settings, contentDescription = "Einstellungen") },
-            label = { Text("Einst.")},
+            label = { Text(stringResource(R.string.nav_settings))},
             selected = aktuelleRoute == "einstellungen",
             onClick = { navController.navigate("einstellungen")}
         )

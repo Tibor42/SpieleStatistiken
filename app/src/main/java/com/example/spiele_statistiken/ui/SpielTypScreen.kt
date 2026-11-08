@@ -10,8 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.spiele_statistiken.R
 import com.example.spiele_statistiken.data.SpielTyp
 import com.example.spiele_statistiken.viewmodel.SpielerStatistikViewModel
 
@@ -39,38 +41,38 @@ fun SpielTypScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            Text("Spiel-Typen verwalten", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.spiel_typ_screen_titel), style = MaterialTheme.typography.headlineSmall)
             Spacer(modifier = Modifier.height(8.dp))
 
             OutlinedTextField(
                 value = neuerName,
                 onValueChange = { neuerName = it },
-                label = { Text("Name des Spiels") },
+                label = { Text(stringResource(R.string.spiel_typ_screen_label_spiel_name)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text("Gewinnmodus:", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.spiel_typ_screen_label_gewinn_modus), style = MaterialTheme.typography.titleSmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(
                     selected = gewinnmodus == "wenigste",
                     onClick = { gewinnmodus = "wenigste" }
                 )
-                Text("Wer die wenigsten Punkte hat gewinnt")
+                Text(stringResource(R.string.spiel_typ_screen_rb_least_points_win))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RadioButton(
                     selected = gewinnmodus == "meiste",
                     onClick = { gewinnmodus = "meiste" }
                 )
-                Text("Wer die meisten Punkte hat gewinnt")
+                Text(stringResource(R.string.spiel_typ_screen_rb_most_points_win))
             }
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()) {
 
-                Text("Runden relevant (Bps. Romme/Skat)")
+                Text(stringResource(R.string.spiel_typ_screen_label_runden_relevant))
                 Switch(
                     checked = rundenRelevant,
                     onCheckedChange = { rundenRelevant = it }
@@ -90,7 +92,7 @@ fun SpielTypScreen(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Spiel-Typ hinzufügen")
+                Text(stringResource(R.string.spiel_typ_screen_btn_add_type))
             }
 
             if (spielTypFehler.isNotEmpty()) {
@@ -104,13 +106,13 @@ fun SpielTypScreen(
             Spacer(modifier = Modifier.height(16.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Angelegte Spiel-Typen:", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.spiel_typ_screen_titel_existing_types), style = MaterialTheme.typography.titleMedium)
         }
 
         if (alleSpielTypen.isEmpty()) {
             item {
                 Text(
-                    "Noch keine Spiel-Typen angelegt.",
+                    stringResource(R.string.spiel_typ_screen_text_no_types),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -133,15 +135,15 @@ fun SpielTypZeile(spielTyp: SpielTyp, viewModel: SpielerStatistikViewModel) {
             Text(spielTyp.name, style = MaterialTheme.typography.bodyLarge)
             Text(
                 if (spielTyp.gewinnmodus == "wenigste")
-                    "Wenigste Punkte gewinnt"
-                else "Meiste Punkte gewinnt",
+                    stringResource(R.string.spiel_typ_screen_text_wenigste_gewinnt)
+                else stringResource(R.string.spiel_typ_screen_text_meiste_gewinnt),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 if (spielTyp.rundenRelevant) {
-                    "Runden sind relevant"
-                } else "Runden spielen keine Rolle",
+                    stringResource(R.string.spiel_typ_screen_test_rounds_are_relevant)
+                } else stringResource(R.string.spiel_typ_screen_text_rounds_not_rel),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

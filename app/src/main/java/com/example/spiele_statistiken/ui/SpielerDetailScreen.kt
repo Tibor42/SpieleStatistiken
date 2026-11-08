@@ -7,13 +7,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.spiele_statistiken.R
 import com.example.spiele_statistiken.data.Spieler
-import com.example.spiele_statistiken.data.SpielEvent
-import com.example.spiele_statistiken.data.SpielEventTeilnehmer
 import com.example.spiele_statistiken.viewmodel.SpielerStatistikViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,10 +42,12 @@ fun SpielerDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(spieler?.let { "${it.vorname} ${it.nachname}".trim() } ?: "Spieler") },
+                title = { Text(spieler?.let { "${it.vorname} ${it.nachname}".trim() } ?: stringResource(
+                    R.string.spieler_detail_screen_text_spieler
+                )) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Zurück")
+                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.allgemein_btn_back))
                     }
                 }
             )
@@ -62,19 +63,19 @@ fun SpielerDetailScreen(
         ) {
             item {
                 if (bearbeitenModus) {
-                    Text("Name bearbeiten", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.spieler_detail_screen_titel_name_bearbeiten), style = MaterialTheme.typography.titleMedium)
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = neuerVorname,
                         onValueChange = { neuerVorname = it },
-                        label = { Text("Vorname") },
+                        label = { Text(stringResource(R.string.spieler_detail_screen_label_vorname)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = neuerNachname,
                         onValueChange = { neuerNachname = it },
-                        label = { Text("Nachname") },
+                        label = { Text(stringResource(R.string.spieler_detail_screen_label_nachname)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -93,13 +94,13 @@ fun SpielerDetailScreen(
                             },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Speichern")
+                            Text(stringResource(R.string.spieler_detail_screen_btn_save))
                         }
                         OutlinedButton(
                             onClick = { bearbeitenModus = false },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Abbrechen")
+                            Text(stringResource(R.string.spieler_detail_screen_btn_cancel))
                         }
                     }
                 } else {
@@ -111,7 +112,7 @@ fun SpielerDetailScreen(
                             onClick = { bearbeitenModus = true },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Name bearbeiten")
+                            Text(stringResource(R.string.spieler_detail_screen_btn_edit_name))
                         }
                         if (kannGeloeschtWerden) {
                             Button(
@@ -124,20 +125,18 @@ fun SpielerDetailScreen(
                                 ),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Löschen")
+                                Text(stringResource(R.string.spieler_detail_screen_btn_delete))
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
-                HorizontalDivider()
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Spiel-Verlauf", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(stringResource(R.string.spieler_detail_screen_titel_history), style = MaterialTheme.typography.titleMedium)
                 Spacer(modifier = Modifier.height(4.dp))
 
                 if (meineTeilnahmen.isEmpty()) {
-                    Text("Noch keine Spiele.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.spieler_detail_screen_info_no_games), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -149,7 +148,7 @@ fun SpielerDetailScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(it.datum)
-                        Text("${teilnahme.punkte} Pkt.")
+                        Text(stringResource(R.string.spieler_detail_screen_punkt_anzeige,teilnahme.punkte))
                     }
                     HorizontalDivider(modifier = Modifier.padding(vertical = 2.dp))
                 }

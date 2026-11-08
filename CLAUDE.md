@@ -92,8 +92,40 @@ Passwort, Mehrgeräte-Sync über die Webdatenbank, Freischaltungssystem.
 **Schritt 4 — teilweise umgesetzt.** Passwort-Reset per E-Mail und
 Security-Hardening. PHPMailer und E-Mail-Feld sind vorhanden, Rate Limiting
 fehlt.
+Offen: `events_erstellen.php` und `events_loeschen.php` geben
+`'Datenbankfehler: ' . $e->getMessage()` an den Client zurück. PDO-Meldungen
+können Tabellen-/Spaltennamen und SQL-Fragmente enthalten — ins Server-Log
+schreiben, dem Client nur einen allgemeinen Fehlercode schicken (erledigt
+sich mit der Umstellung auf Fehlercodes aus Schritt 5).
 
 **Schritt 5 — internationalisierung.** Texte mehrsprachig anbieten (Englisch und Deutsch)
+
+Getroffene Entscheidungen:
+- Nutzertexte werden ausschließlich in der App gepflegt (`strings.xml`),
+  nicht zusätzlich im PHP-Backend. Der Server schickt statt Meldungstexten
+  feste Codes, die App übersetzt sie in String-Ressourcen.
+- Schlüsselschema `screen_element` (z. B. `neues_event_screen_titel`).
+  Screen-übergreifende Texte mit Prefix: `fehler_`, `allgemein_`, `nav_`.
+- Fehler- und Statusmeldungen werden als Ressourcen-ID (`Int?`, `null` =
+  kein Fehler) im State gehalten und erst beim Anzeigen per
+  `stringResource` aufgelöst — auch für Meldungen aus dem ViewModel.
+- Werte in Texten über Platzhalter (`%1$s`), ganze Sätze in die Ressource.
+- Server-Meldungen, die nur bei fehlerhaften Requests der App auftreten
+  ("gruppen_id fehlt" u. ä.), bekommen keine eigene Übersetzung, sondern
+  einen allgemeinen Fehlertext.
+- Unbekannte Server-Codes (z. B. bei älterer App-Version) zeigen ebenfalls
+  den allgemeinen Fehlertext.
+
+Stand: `NeuesEventScreen` ist vollständig umgestellt, `EventsScreen` und
+`StatistikScreen` weitgehend. Offen dort: Spaltenköpfe in
+`StatistikHeader`, Gewinnmodus-Text, `contentDescription = "Löschen"` und
+Ersatztext „Unbekannt" im `EventsScreen`.
+
+Noch zu klären:
+- Wie transportieren `AktionsErgebnis` / `GruppenErgebnis` Ressourcen-ID
+  plus Platzhalterwerte (bisher `nachricht: String`)?
+- Ersatz für `"Fehler: ${e.message}"` im ViewModel (technischer,
+  unübersetzbarer Text) — z. B. nach Exception-Art unterscheiden.
 
 **Schritt 6 — Umbau Spieler-Verwaltung.** Spieler-Verwalten und neuen Spieler hinzufügen aus dem Neues Spiel-Event Screen entfernen und über die Einstellungen umsetzen - als eigene Seite (wie Spiel-Typen verwalten) und in "Einstellungen" einen Button / Link
 Dann könnte S.Typen (Spiel Typen = "Spiel-Typen verwalten") auch in dieses Menu und in der Navigation verblieben: Neues Event | Events | Statistik | Einstellungen (Verwaltung? oder ein Burger-Icon?)
@@ -128,7 +160,7 @@ Getroffene Entscheidungen:
   ein `dd.MM.yyyy`-String; `ORDER BY datum` (`Daos.kt`,
   `events_abrufen.php`) sortiert dadurch nach Tag statt chronologisch.
   Bestehende Werte in der Migration umrechnen. Eingabe-/Anzeigeformat
-  bleibt davon getrennt (siehe Schritt 8).
+  bleibt davon getrennt (siehe Schritt 9).
 - Alle MySQL-Tabellen auf `utf8mb4` umstellen (bisher nur `login_errors`
   und `passwort_resets`).
 - `SpielEvent.anzahlSpiele` hat kein `@ColumnInfo` und heißt in Room
@@ -154,7 +186,43 @@ Voraussetzung: Die neuen Spalten sind eine Schemaänderung. Dafür erste
 echte Room-Migration schreiben, statt `fallbackToDestructiveMigration`
 zu nutzen.
 
-**Schritt 8 - Feinschliff** Datumseingabe international machen (auch MM/DD/YYYY akzeptieren etc.)
+Vorher erledigen (vor Beginn von Schritt 7): `applicationId`, `namespace`
+und Kotlin-Package von `com.example.spiele_statistiken` auf die eigene
+Domain umbenennen (z. B. `de.thurnay.…`). Grund: `com.example` wird vom
+Play Store abgelehnt, die `applicationId` ist nach dem ersten Upload nicht
+mehr änderbar, und der Pfad der Room-Schemas (`app/schemas/<package>…`)
+soll feststehen, bevor die erste echte Migration darauf aufbaut. Eine neue
+`applicationId` ist für Android eine andere App — lokale Daten (Room,
+SharedPreferences) der alten Installation werden nicht übernommen.
+
+**Schritt 8 — offen: Store-Vorbereitung.** Alles, was für die
+Veröffentlichung im Play Store nötig ist.
+- `fallbackToDestructiveMigration(true)` entfernen (siehe Fallstricke).
+- Prüfen, dass die `applicationId` umgestellt ist (wird bereits vor
+  Schritt 7 erledigt, siehe dort).
+- Datenschutzerklärung: Im Online-Modus gehen Spielernamen, Gruppen und
+  E-Mail-Adressen an den Server. Erklärung erstellen (z. B. auf
+  thurnay.de), im Store-Eintrag und in der App (About-Seite) verlinken.
+- Versionsnummer auf der About-Seite nicht hart kodieren (`"1.0.0"`),
+  sondern `versionName` aus `app/build.gradle.kts` lesen (aktuell `"1.0"`).
+- Kontakt-E-Mail: antippbar machen (Mailprogramm öffnen). Entschieden:
+  eigene Projektadresse statt der privaten (muss noch angelegt werden).
+- Open-Source-Lizenzhinweise in der App anzeigen (u. a. Retrofit,
+  Apache 2.0).
+- About-Seite scrollbar machen (`verticalScroll`), da sie länger wird.
+
+**Schritt 9 — Feinschliff.** Datumseingabe international machen (auch MM/DD/YYYY akzeptieren etc.)
+Löschen von Spiel-Events geht aktuell immer, vielleicht am gleichen Tag direkt zulassen und sonst vor dem löschen einmal rückfragen "spiel-eintrag löschen?"
+Siegerermittlung bei Gleichstand: `berechneStatistiken` nutzt
+`maxByOrNull`/`minByOrNull` und zählt damit genau einen Sieger pro Event.
+Bei Canasta (Paare mit gleicher Punktzahl) oder echtem Gleichstand bekommt
+nur einer den Sieg, abhängig von der Listenreihenfolge. Stattdessen prüfen,
+ob die eigene Punktzahl der besten Punktzahl des Events entspricht — dann
+zählen alle Teilnehmer mit Bestwert als Sieger.
+Canasta-Paare sind aus den Daten ableitbar (gleiche Punktzahl im selben
+Event), eine Paar-Auswertung wäre ohne Änderung am Datenmodell möglich.
+Grenze: Haben beide Paare exakt gleich viele Punkte, sind die Paare nicht
+mehr unterscheidbar.
 
 ## Bekannte Fallstricke
 

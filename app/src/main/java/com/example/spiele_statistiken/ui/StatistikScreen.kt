@@ -9,9 +9,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.spiele_statistiken.R
 import com.example.spiele_statistiken.data.SpielEvent
 import com.example.spiele_statistiken.data.Spieler
 import com.example.spiele_statistiken.data.SpielEventTeilnehmer
@@ -48,11 +50,11 @@ fun StatistikScreen(
         ) {
             // null => Daten noch nicht geladen
             if (alleSpieler == null ) {
-                Text("Noch keine Daten geladen.")
+                Text(stringResource(R.string.statistik_screen_keine_daten_geladen))
                 // TODO: Lade-Indikator anzeigen?
             } else {
                 // Liste ist leer => keine Spieler angelegt
-                Text("Noch keine Spieler angelegt - Auf der Neues Eventseite (später: über die Einstellung) können neue Spieler angelegt werden.")
+                Text(stringResource(R.string.statistik_screen_keine_spieler_vorhanden))
 
             }
         }
@@ -72,9 +74,8 @@ fun StatistikScreen(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item {
-            Text("Gesamtstatistik", style = MaterialTheme.typography.headlineSmall)
-            Spacer(modifier = Modifier.height(8.dp))
-            StatistikHeader()
+            Text(stringResource(R.string.statistik_screen_titel), style = MaterialTheme.typography.headlineSmall)
+            Spacer(modifier = Modifier.height(4.dp))
         }
 
         statistiken.forEach { (spielTyp, spielerListe) ->
@@ -82,15 +83,11 @@ fun StatistikScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     spielTyp.name,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    if (spielTyp.gewinnmodus == "wenigste") "Wenigste Punkte gewinnt"
-                    else "Meiste Punkte gewinnt",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val anzahlEvents: Int = alleEvents.count{ it.spielTypId == spielTyp.id }
+                Text(stringResource(R.string.statistik_screen_info_gesamtzahl, anzahlEvents))
                 Spacer(modifier = Modifier.height(4.dp))
                 StatistikHeader()
             }
@@ -139,10 +136,10 @@ fun StatistikHeader() {
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text("Spieler", fontWeight = FontWeight.Bold, modifier = Modifier.weight(2f))
-        Text("Events", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        Text("Siege", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        Text("Ø Pkt.", fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.statistik_screen_th_spieler), fontWeight = FontWeight.Bold, modifier = Modifier.weight(2f))
+        Text(stringResource(R.string.statistik_screen_th_spiele), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.statistik_screen_th_siege), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.statistik_screen_th_dpkt), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
     }
     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 }

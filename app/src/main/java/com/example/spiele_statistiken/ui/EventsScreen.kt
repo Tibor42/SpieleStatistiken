@@ -9,8 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.spiele_statistiken.R
 import com.example.spiele_statistiken.data.Spieler
 import com.example.spiele_statistiken.data.SpielEvent
 import com.example.spiele_statistiken.data.SpielEventTeilnehmer
@@ -38,7 +40,7 @@ fun EventsScreen(
                 .padding(innerPadding),
             contentAlignment = Alignment.Center
         ) {
-            Text("Noch keine Events gespeichert.")
+            Text(stringResource(R.string.events_screen_info_no_events))
         }
         return
     }
@@ -91,8 +93,12 @@ fun EventCard(
                     if (event.startzeit.isNotEmpty()) {
                         Text(
                             text = if (event.endzeit.isNotEmpty())
-                                "${event.startzeit} – ${event.endzeit} Uhr"
-                            else "${event.startzeit} Uhr",
+                                stringResource(
+                                    R.string.events_screen_uhr_start_ende,
+                                    event.startzeit,
+                                    event.endzeit
+                                )
+                            else stringResource(R.string.events_screen_uhr_start, event.startzeit),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -101,18 +107,20 @@ fun EventCard(
 
                     val rundenRelevant = alleSpielTypen.find {it.id == event.spielTypId }?.rundenRelevant ?: true
 
-
-                    Text(
-                        text = if (rundenRelevant)
-                            "${event.anzahlSpiele} Spiele / $runden Runden"
-                        else
-                            "${event.anzahlSpiele} Spiele",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    if (rundenRelevant) {
+                        Text(
+                            text = stringResource(
+                                R.string.events_screen_label_spiele_runden,
+                                event.anzahlSpiele,
+                                runden
+                            ),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
 
                 }
                 IconButton(onClick = { viewModel.eventLoeschen(event) }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Löschen")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.event_screen_content_description_delete))
                 }
             }
 
@@ -137,7 +145,9 @@ fun EventCard(
 
             sortierteTeilnehmer.forEach { t ->
                 val spieler = alleSpieler.find { it.id == t.spielerId }
-                val name = spieler?.let { "${it.vorname} ${it.nachname}".trim() } ?: "Unbekannt"
+                val name = spieler?.let { "${it.vorname} ${it.nachname}".trim() } ?: stringResource(
+                    R.string.events_screen_player_name_leer
+                )
                 val istGewinner = t.spielerId == winner?.spielerId
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -151,7 +161,7 @@ fun EventCard(
                             )
                         else MaterialTheme.typography.bodyMedium
                     )
-                    Text("${t.punkte} Pkt.")
+                    Text(stringResource(R.string.events_screen_score, t.punkte))
                 }
             }
         }

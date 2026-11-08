@@ -63,10 +63,10 @@ fun EinstellungenScreen(
         // ---------- Bereich A: aktueller Sync-Status (immer sichtbar) ----------
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text("Sync-Modus:", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.einstellungen_screen_text_sync_mode), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (istOnline) "Online – Gruppe: $aktuelleGruppe"
-                    else "Lokal (kein Server)",
+                    if (istOnline) stringResource(R.string.einstellungen_screen_text_online_gruppe, aktuelleGruppe)
+                    else stringResource(R.string.einstellungen_screen_text_no_server),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (istOnline) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onSurfaceVariant
@@ -84,14 +84,14 @@ fun EinstellungenScreen(
                             showEmailForm = true
                             gruppenName = ""
                             kennwort = ""
-                            meldung = "Abgemeldet – lokaler Modus aktiv"
+                            meldung = context.getString(R.string.einstellungen_screen_info_abgemeldet)
                             istFehler = false
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error
                         )
                     ) {
-                        Text("Abmelden")
+                        Text(stringResource(R.string.einstellungen_screen_btn_logout_titel))
                     }
                 }
             }
@@ -104,7 +104,7 @@ fun EinstellungenScreen(
             HorizontalDivider()
 
             Text(
-                "Kontakt-E-Mail für Passwort-Reset",
+                stringResource(R.string.einstellungen_screen_text_contact_email),
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -115,14 +115,16 @@ fun EinstellungenScreen(
                     containerColor = MaterialTheme.colorScheme.secondary
                 )
             ) {
-                Text(if (showEmailForm) "E-Mail Formular schließen" else "Kontakt-E-Mail ändern")
+                Text(if (showEmailForm) stringResource(R.string.einstellungen_screen_btn_email_form_close) else stringResource(
+                    R.string.einstellungen_screen_btn_email_form_change
+                ))
             }
 
             // Kurzinfo, welche E-Mail aktuell hinterlegt ist (nur wenn zugeklappt).
             if (!showEmailForm) {
                 Text(
-                    if (gruppenEmail.isNotEmpty()) "Hinterlegt: $gruppenEmail"
-                    else "Noch keine E-Mail hinterlegt.",
+                    if (gruppenEmail.isNotEmpty()) stringResource(R.string.einstellungen_screen_text_email_hinterlegt, gruppenEmail)
+                    else stringResource(R.string.einstellungen_screen_text_keine_email),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -130,9 +132,7 @@ fun EinstellungenScreen(
 
             if (showEmailForm) {
                 Text(
-                    "Damit das Gruppen-Kennwort später per E-Mail zurückgesetzt werden " +
-                            "kann, hier eine E-Mail hinterlegen. Zur Bestätigung das aktuelle " +
-                            "Kennwort eingeben.",
+                    stringResource(R.string.einstellungen_screen_info_email_form),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -140,14 +140,14 @@ fun EinstellungenScreen(
                 OutlinedTextField(
                     value = emailEingabe,
                     onValueChange = { emailEingabe = it },
-                    label = { Text("E-Mail") },
+                    label = { Text(stringResource(R.string.einstellungen_screen_label_email)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = emailKennwort,
                     onValueChange = { emailKennwort = it },
-                    label = { Text("Aktuelles Kennwort") },
+                    label = { Text(stringResource(R.string.einstellungen_screen_label_aktuelles_kennwort)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -185,7 +185,7 @@ fun EinstellungenScreen(
                             }
                         }
                     ) {
-                        Text("E-Mail speichern")
+                        Text(stringResource(R.string.einstellungen_screen_btn_email_speichern))
                     }
                 }
             }
@@ -196,21 +196,21 @@ fun EinstellungenScreen(
             HorizontalDivider()
 
             Text(
-                "Gruppe erstellen oder beitreten:",
+                stringResource(R.string.einstellungen_screen_titel_gruppe),
                 style = MaterialTheme.typography.titleMedium
             )
 
             OutlinedTextField(
                 value = gruppenName,
                 onValueChange = { gruppenName = it },
-                label = { Text("Gruppenname") },
+                label = { Text(stringResource(R.string.einstellungen_screen_label_gruppenname)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = kennwort,
                 onValueChange = { kennwort = it },
-                label = { Text("Kennwort") },
+                label = { Text(stringResource(R.string.einstellungen_screen_label_kennwort)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -248,7 +248,7 @@ fun EinstellungenScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Erstellen")
+                        Text(stringResource(R.string.einstellungen_screen_btn_erstellen))
                     }
                     Button(
                         onClick = {
@@ -272,13 +272,13 @@ fun EinstellungenScreen(
                         },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Beitreten")
+                        Text(stringResource(R.string.einstellungen_screen_btn_beitreten))
                     }
                 }
 
                 // Reset-Einstieg: nur relevant, wenn man beitreten will.
                 TextButton(onClick = { zeigeResetDialog = true }) {
-                    Text("Kennwort vergessen?")
+                    Text(stringResource(R.string.einstellungen_screen_btn_kennwort_vergessen))
                 }
             }
         }
@@ -291,7 +291,7 @@ fun EinstellungenScreen(
             onClick = onAboutClick,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            Text("Ueber diese App")
+            Text(stringResource(R.string.einstellungen_screen_btn_about))
         }
     }
 }
@@ -317,39 +317,37 @@ private fun PasswortResetDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
-        title = { Text(if (schritt == 1) "Kennwort vergessen" else "Code eingeben") },
+        title = { Text(if (schritt == 1) stringResource(R.string.einstellungen_reset_dialog_titel_vergessen) else stringResource(R.string.einstellungen_reset_dialog_titel_code)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (schritt == 1) {
                     Text(
-                        "Gruppennamen eingeben. Ist eine Kontakt-E-Mail hinterlegt, " +
-                                "wird ein Reset-Code an diese gesendet.",
+                        stringResource(R.string.einstellungen_reset_dialog_info_schritt1),
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedTextField(
                         value = gruppenName,
                         onValueChange = { gruppenName = it },
-                        label = { Text("Gruppenname") },
+                        label = { Text(stringResource(R.string.einstellungen_screen_label_gruppenname)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
                     Text(
-                        "Code aus der E-Mail eingeben und neues Kennwort setzen. " +
-                                "Der Code ist 15 Minuten gültig.",
+                        stringResource(R.string.einstellungen_reset_dialog_info_schritt2),
                         style = MaterialTheme.typography.bodySmall
                     )
                     OutlinedTextField(
                         value = code,
                         onValueChange = { code = it },
-                        label = { Text("Reset-Code") },
+                        label = { Text(stringResource(R.string.einstellungen_reset_dialog_label_code)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
                         value = neuesKennwort,
                         onValueChange = { neuesKennwort = it },
-                        label = { Text("Neues Kennwort (min. 8 Zeichen)") },
+                        label = { Text(stringResource(R.string.einstellungen_reset_dialog_label_neues_kennwort)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -384,7 +382,7 @@ private fun PasswortResetDialog(
                             schritt = 2
                         }
                     }
-                ) { Text("Code anfordern") }
+                ) { Text(stringResource(R.string.einstellungen_reset_dialog_btn_code_anfordern)) }
             } else {
                 TextButton(
                     enabled = !isLoading && code.isNotBlank() && neuesKennwort.length >= 8,
@@ -402,11 +400,11 @@ private fun PasswortResetDialog(
                             }
                         }
                     }
-                ) { Text("Kennwort ändern") }
+                ) { Text(stringResource(R.string.einstellungen_reset_dialog_btn_kennwort_aendern)) }
             }
         },
         dismissButton = {
-            TextButton(enabled = !isLoading, onClick = onDismiss) { Text("Abbrechen") }
+            TextButton(enabled = !isLoading, onClick = onDismiss) { Text(stringResource(R.string.einstellungen_reset_dialog_btn_abbrechen)) }
         }
     )
 }

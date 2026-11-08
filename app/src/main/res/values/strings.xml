@@ -30,4 +30,97 @@
     <string name="spieler_label_spieler_anlegen">Save player</string>
     <string name="spieler_content_desc_details">Details</string>
     <string name="neues_event_screen_datum_format_display">Date (DD.MM.YYYY)</string>
+
+    <string name="events_screen_info_no_events">No events saved yet.</string>
+    <string name="events_screen_label_spiele_runden">%1$d hands / %2$d rounds</string>
+    <string name="events_screen_uhr_start_ende">%1$s – %2$s</string>
+    <string name="events_screen_uhr_start">%1$s</string>
+
+    <string name="statistik_screen_keine_daten_geladen">No data loaded yet.</string>
+    <string name="statistik_screen_keine_spieler_vorhanden">No players registered - first you need to register some players.</string>
+    <string name="statistik_screen_titel">Overall statistic</string>
+    <string name="event_screen_content_description_delete">Delete event</string>
+    <string name="events_screen_player_name_leer">Unknown player</string>
+
+    <string name="statistik_screen_th_spieler">Player</string>
+    <string name="statistik_screen_th_spiele">Games</string>
+    <string name="statistik_screen_th_siege">Wins</string>
+    <string name="statistik_screen_th_dpkt">Ø Points</string>
+    <string name="events_screen_score">%1$d Pts.</string>
+    <string name="statistik_screen_info_gesamtzahl">Total number of games: %1$d</string>
+
+    <string name="about_screen_title">About this app</string>
+    <string name="about_screen_titel_app_info">Game Statistics</string>
+    <string name="about_screen_text_app_info">An app for recording and analysing the results of card and board games, for family and friends.</string>
+    <string name="about_screen_titel_online">Online mode</string>
+    <string name="about_screen_text_online">Online mode lets you sync game results between several devices. To activate online mode, please send us an email.</string>
+
+    <string name="allgemein_author_email" translatable="false">spielestatistiken@thurnay.de</string>
+    <string name="about_titel_version" translatable="false">Version</string>
+    <string name="about_text_version_nr" translatable="false">0.5</string>
+
+    <string name="allgemein_btn_back">Back</string>
+
+    <string name="spieler_detail_screen_titel_name_bearbeiten">Edit first and or lastname of the player</string>
+    <string name="spieler_detail_screen_label_vorname">Firstname</string>
+    <string name="spieler_detail_screen_label_nachname">Lastname</string>
+    <string name="spieler_detail_screen_btn_save">Save</string>
+    <string name="spieler_detail_screen_btn_cancel">Cancel</string>
+    <string name="spieler_detail_screen_btn_edit_name">Edit name</string>
+    <string name="spieler_detail_screen_punkt_anzeige">%1$d Pts.</string>
+    <string name="spieler_detail_screen_info_no_games">No games yet.</string>
+    <string name="spieler_detail_screen_btn_delete">Delete player</string>
+    <string name="spieler_detail_screen_titel_history">Gamescore history</string>
+    <string name="spieler_detail_screen_text_spieler">Player</string>
+
+    <string name="nav_neues_spiel">New game</string>
+    <string name="nav_spiele">Events</string>
+    <string name="nav_statistik">Statistics</string>
+    <string name="nav_spiel_typen">Types</string>
+    <string name="nav_settings">Settings</string>
+    <string name="spiel_typ_screen_titel">Manage game types</string>
+    <string name="spiel_typ_screen_label_spiel_name">Name of the game</string>
+    <string name="spiel_typ_screen_label_gewinn_modus">Win-mode:</string>
+    <string name="spiel_typ_screen_rb_least_points_win">Player with the fewest points wins.</string>
+    <string name="spiel_typ_screen_rb_most_points_win">Player with highest score wins</string>
+    <string name="spiel_typ_screen_label_runden_relevant">Are rounds relevant (Romme or Skat)</string>
+    <string name="spiel_typ_screen_btn_add_type">Add game type</string>
+    <string name="spiel_typ_screen_titel_existing_types">Existing game types</string>
+    <string name="spiel_typ_screen_text_no_types">No game types yet.</string>
+    <string name="spiel_typ_screen_text_wenigste_gewinnt">Least points win</string>
+    <string name="spiel_typ_screen_text_meiste_gewinnt">Most points win</string>
+    <string name="spiel_typ_screen_test_rounds_are_relevant">Rounds are relevant</string>
+    <string name="spiel_typ_screen_text_rounds_not_rel">Rounds are not relevant</string>
+    <string name="einstellungen_screen_text_no_server">Local (no server)</string>
+    <string name="einstellungen_screen_text_sync_mode">Sync-Mode</string>
+    <string name="einstellungen_screen_btn_logout_titel">Logout</string>
+    <string name="einstellungen_screen_text_contact_email">Email for password reset</string>
+    <string name="einstellungen_screen_btn_email_form_close">Close form</string>
+    <string name="einstellungen_screen_btn_email_form_change">Update email-address</string>
+    <string name="einstellungen_screen_text_online_gruppe">Online – group: %1$s</string>
+    <string name="einstellungen_screen_info_abgemeldet">Logged out – local mode active</string>
+    <string name="einstellungen_screen_text_email_hinterlegt">Stored: %1$s</string>
+    <string name="einstellungen_screen_text_keine_email">No email address stored yet.</string>
+    <string name="einstellungen_screen_info_email_form">Store an email address here so the group password can be reset by email later. Enter the current password to confirm.</string>
+    <string name="einstellungen_screen_label_email">Email</string>
+    <string name="einstellungen_screen_label_aktuelles_kennwort">Current password</string>
+    <string name="einstellungen_screen_btn_email_speichern">Save email</string>
+    <string name="einstellungen_screen_titel_gruppe">Create or join a group:</string>
+    <string name="einstellungen_screen_label_gruppenname">Group name</string>
+    <string name="einstellungen_screen_label_kennwort">Password</string>
+    <string name="einstellungen_screen_btn_erstellen">Create</string>
+    <string name="einstellungen_screen_btn_beitreten">Join</string>
+    <string name="einstellungen_screen_btn_kennwort_vergessen">Forgot password?</string>
+    <string name="einstellungen_screen_btn_about">About this app</string>
+
+    <string name="einstellungen_reset_dialog_titel_vergessen">Forgot password</string>
+    <string name="einstellungen_reset_dialog_titel_code">Enter code</string>
+    <string name="einstellungen_reset_dialog_info_schritt1">Enter the group name. If a contact email is stored, a reset code will be sent to it.</string>
+    <string name="einstellungen_reset_dialog_info_schritt2">Enter the code from the email and set a new password. The code is valid for 15 minutes.</string>
+    <string name="einstellungen_reset_dialog_label_code">Reset code</string>
+    <string name="einstellungen_reset_dialog_label_neues_kennwort">New password (min. 8 characters)</string>
+    <string name="einstellungen_reset_dialog_btn_code_anfordern">Request code</string>
+    <string name="einstellungen_reset_dialog_btn_kennwort_aendern">Change password</string>
+    <string name="einstellungen_reset_dialog_btn_abbrechen">Cancel</string>
+
 </resources>
