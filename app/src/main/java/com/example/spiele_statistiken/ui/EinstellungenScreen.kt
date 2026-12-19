@@ -84,7 +84,7 @@ fun EinstellungenScreen(
                             showEmailForm = true
                             gruppenName = ""
                             kennwort = ""
-                            meldung = context.getString(R.string.einstellungen_screen_info_abgemeldet)
+                            meldung = " -- Logged out and local mode is active -- "
                             istFehler = false
                         },
                         colors = ButtonDefaults.buttonColors(

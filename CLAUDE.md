@@ -116,10 +116,26 @@ Getroffene Entscheidungen:
 - Unbekannte Server-Codes (z. B. bei älterer App-Version) zeigen ebenfalls
   den allgemeinen Fehlertext.
 
-Stand: `NeuesEventScreen` ist vollständig umgestellt, `EventsScreen` und
-`StatistikScreen` weitgehend. Offen dort: Spaltenköpfe in
-`StatistikHeader`, Gewinnmodus-Text, `contentDescription = "Löschen"` und
-Ersatztext „Unbekannt" im `EventsScreen`.
+Stand: Alle festen UI-Texte sind umgestellt (`NeuesEventScreen`,
+`EventsScreen`, `StatistikScreen`, `SpielerDetailScreen`, `SpielTypScreen`,
+`EinstellungenScreen` inkl. Reset-Dialog, `AboutScreen`, Bottom-Navigation).
+
+Noch offen:
+- Rückmeldungen vom Server (`ergebnis.nachricht`): PHP-Commands auf feste
+  Codes umstellen, App übersetzt die Codes in String-Ressourcen (siehe
+  Entscheidungen oben). Betrifft vor allem `EinstellungenScreen` und die
+  Callbacks im ViewModel.
+- Meldungen aus dem ViewModel als String: `_spielTypFehler` ("… kann nicht
+  gelöscht werden", mit Spieltyp-Namen) und die Ersatztexte in
+  `gruppeErstellen` / `gruppeBeitreten` / `"Fehler: ${e.message}"`.
+- `EinstellungenScreen`: „Abgemeldet – lokaler Modus aktiv" nutzt
+  übergangsweise `context.getString`, weil `meldung` auch Server-Texte
+  aufnimmt — mit der Umstellung der Ergebnisklassen auf Ressourcen-IDs
+  mitziehen.
+- `contentDescription`s: Bottom-Navigation in `MainActivity.kt` (Icons
+  haben ein sichtbares Label → vermutlich dekorativ, `null`), Löschen-Icon
+  im `SpielTypScreen` (braucht Text, idealerweise mit Spieltyp-Namen als
+  Platzhalter).
 
 Noch zu klären:
 - Wie transportieren `AktionsErgebnis` / `GruppenErgebnis` Ressourcen-ID

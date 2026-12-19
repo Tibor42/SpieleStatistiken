@@ -6,11 +6,8 @@ $name = trim($body['name'] ?? '');
 $kennwort = trim($body['kennwort'] ??'');
 $code = trim($body['code'] ??'');
 
-$errorMsg = 'Das passt nicht zusammen. Bitte überprüfe deine Eingaben und versuche es erneut.';
-$resultMsg = 'Das Kennwort wurde erfolgreich zurückgesetzt.';
-
 if (empty($name) || empty($kennwort) || empty($code)) {
-    json_response(400, ['fehler' => 'Der Gruppenname, das Kennwort und der Code sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'kennwort_reset_durchfuehren: Gruppenname, Kennwort oder Code fehlt');
 }
 
 $kennwortHash = kennwort_hash($kennwort);
@@ -20,7 +17,7 @@ $stmt->execute([$name]);
 $gruppe = $stmt->fetch();
 
 if (empty($gruppe)) {
-    json_response(404, ['fehler' => $errorMsg]);
+    meldung_response(FehlerMeldung::ResetFehlgeschlagen);
 }
 
 $id = $gruppe['id'];
@@ -31,10 +28,10 @@ $tries = $stmt->fetch();
 
 
 if (!$tries || $tries['versuche'] >= NUMBER_OF_TRIES) {
-    json_response(400, ['fehler' => $errorMsg]);
+    meldung_response(FehlerMeldung::ResetFehlgeschlagen);
 } else {
     if (time() > strtotime($tries['ablauf'])) {        
-        json_response(400, ['fehler' => $errorMsg]);
+        meldung_response(FehlerMeldung::ResetFehlgeschlagen);
     } else {
         if (  hash_equals($tries['code_hash'], hash('sha256', $code)) ) {
             // alles gut, wir können das Kennwort zurücksetzen
@@ -49,12 +46,10 @@ if (!$tries || $tries['versuche'] >= NUMBER_OF_TRIES) {
             $stmt = $db->prepare("UPDATE spstat_passwort_resets SET versuche= versuche + 1 WHERE gruppe_id=?");
             $stmt->execute([$id]);
 
-            json_response(400, ['fehler' => $errorMsg]);
+            meldung_response(FehlerMeldung::ResetFehlgeschlagen);
         }
     }
 }
 
-json_response(200, [
-    'nachricht' => $resultMsg, 
-]);
+meldung_response(ErfolgsMeldung::KennwortZurueckgesetzt);
 ?>

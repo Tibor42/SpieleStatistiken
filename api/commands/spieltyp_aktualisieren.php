@@ -8,15 +8,15 @@ $gruppenId = $body['gruppen_id'] ?? null;
 pruefeFreischaltung($db, $gruppenId);
 
 if (!$spielTypId || empty($name)) {
-    json_response(400, ['fehler' => 'id und name sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'spieltyp_aktualisieren: id oder name fehlt');
 }
 
 if (!in_array($gewinnmodus, ['wenigste', 'meiste'])) {
-    json_response(400, ['fehler' => 'gewinnmodus muss "wenigste" oder "meiste" sein']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'spieltyp_aktualisieren: ungueltiger gewinnmodus: ' . $gewinnmodus);
 }
 
 $stmt = $db->prepare("UPDATE spstat_spiel_typ SET name = ?, gewinnmodus = ?, runden_relevant = ? WHERE id = ? and gruppen_id = ?");
 $stmt->execute([$name, $gewinnmodus, $rundenRelevant, $spielTypId, $gruppenId]);
 
-json_response(200, ['nachricht' => 'Spiel-Typ aktualisiert']);
+meldung_response(ErfolgsMeldung::SpielTypAktualisiert);
 ?>

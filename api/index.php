@@ -1,6 +1,7 @@
 <?php
 require_once 'config.php';
 require_once 'tools.inc.php';
+require_once 'meldungen.inc.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
@@ -16,7 +17,7 @@ $body = json_decode(file_get_contents('php://input'), true) ?? [];
 $cmd = $body['cmd'] ?? '';
 
 if (empty($cmd)) {
-    json_response(400, ['fehler' => 'Kein Commando angegeben']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'index: kein Commando angegeben');
     exit();
 }
 
@@ -41,7 +42,7 @@ $commands = [
 ];
 
 if (!in_array($cmd, $commands)) {
-    json_response(400, ['fehler' => 'Unbekanntes Commando: ' . $cmd]);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'index: unbekanntes Commando: ' . $cmd);
     exit();
 }
 
@@ -57,15 +58,14 @@ if (random_int(1, 100) <= 5) {
 $cmdFile = 'commands/' . $cmd . '.php';
 
 if (!file_exists($cmdFile)) {
-    json_response(500, ['fehler' => 'Commando nicht implementiert']);
+    meldung_mit_log(FehlerMeldung::Serverfehler, 'index: Commando nicht implementiert: ' . $cmd);
     exit();
 }
 
 try {
     require $cmdFile;
 } catch (Throwable $e) {
-    error_log('Exception: ' . $e->getMessage(),0);
-    json_response(500, ['fehler' => 'Ausnahmefehler, wenn er wiederholt auftritt bitte Ruhe bewahren und tief ausatmen.'  ]);
+    meldung_mit_log(FehlerMeldung::Serverfehler, 'Exception: ' . $e->getMessage());
 }
 
 function json_response(int $code, array $data): void {

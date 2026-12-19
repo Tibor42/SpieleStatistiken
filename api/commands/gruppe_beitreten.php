@@ -2,15 +2,13 @@
 
 define('MAX_LOGIN_VERSUCHE', 5);
 
-$error_msg = "Fehler beim Login. Bitte überprüfen Sie Name und Kennwort.";
-
 $name = trim($body['name'] ?? '');
 $kennwort = trim($body['kennwort'] ?? '');
 
 $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 
 if (empty($name) || empty($kennwort)) {
-    json_response(400, ['fehler' => 'Name und Kennwort sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'gruppe_beitreten: Name oder Kennwort fehlt');
 }
 
 $stmt = $db->prepare("SELECT count(*) from spstat_login_errors WHERE ip_adresse = ? AND erstellt_am > NOW() - INTERVAL 1 MINUTE");
@@ -19,7 +17,7 @@ $login_errors = $stmt->fetchColumn();
 
 if ($login_errors >= MAX_LOGIN_VERSUCHE) {
     insert_login_error($db, $ip);
-    json_response(429, ['fehler' => $error_msg]);
+    meldung_response(FehlerMeldung::ZuVieleVersuche);
 }
 
 $stmt = $db->prepare("SELECT * FROM spstat_gruppen WHERE name = ?");
@@ -28,12 +26,12 @@ $gruppe = $stmt->fetch();
 
 if (!$gruppe || !kennwort_verify($kennwort, $gruppe['kennwort_hash'])) {
     insert_login_error($db, $ip);
-    json_response(401, ['fehler' => $error_msg]);
+    meldung_response(FehlerMeldung::LoginFehlgeschlagen);
 }
 
 delete_login_errors($db, $ip);
 
-json_response(200, [
+meldung_response(ErfolgsMeldung::GruppeBeigetreten, [$gruppe['name']], [
     'id' => $gruppe['id'],
     'name' => $gruppe['name'],
     'freigeschaltet' => (bool) $gruppe['freigeschaltet'],

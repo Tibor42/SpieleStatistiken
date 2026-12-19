@@ -1,5 +1,6 @@
 package com.example.spiele_statistiken.network
 
+import androidx.annotation.StringRes
 import com.google.gson.annotations.SerializedName
 
 // Request
@@ -42,7 +43,10 @@ data class GruppenErgebnis(
     val erfolg: Boolean,
     val nachricht: String,
     val gruppenId: Long? = null,
-    val freigeschaltet: Boolean = false
+    val freigeschaltet: Boolean = false,
+    @StringRes
+    val nachrichtRessourceId: Int? = null,
+    val nachrichtParameter: List<Any> = emptyList() // kann Zahl oder String sein …
 )
 
 data class SpielerResponse(
@@ -90,5 +94,8 @@ data class NachrichtResponse(
 // Aufbereitete Response für das UI
 data class AktionsErgebnis(
     val erfolg: Boolean,
-    val nachricht: String
+    val nachricht: String,
+    @StringRes
+    val nachrichtRessourceId: Int? = null,
+    val nachrichtParameter: List<Any> = emptyList() // kann Zahl oder String sein …
 )

@@ -10,21 +10,17 @@ $blnSendMail = false;
 
 
 if (empty($name)) {
-    json_response(400, ['fehler' => 'Der Gruppenname ist erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'kennwort_reset_anfordern: Gruppenname fehlt');
 }
 
 // $kennwortHash = password_hash($kennwort, PASSWORD_BCRYPT);
-
-$resultMsg = "Falls die Gruppe existiert und eine Email-Adresse hinterlegt ist, wurde ein Reset-Code verschickt.";
 
 $stmt = $db->prepare("SELECT * from spstat_gruppen WHERE name = ?");
 $stmt->execute([$name]);
 $gruppe = $stmt->fetch();
 
 if (!$gruppe || !$gruppe['email']) {
-    json_response(200, [
-        'nachricht' => $resultMsg 
-    ]);
+    meldung_response(ErfolgsMeldung::ResetAngefordert);
 }
 
 $id = $gruppe['id'];
@@ -54,7 +50,5 @@ if (!$tries) {
 if ($blnSendMail) {
     sende_reset_mail($email, $name, $code);
 }
-json_response(200, [
-    'nachricht' => $resultMsg
-]);
+meldung_response(ErfolgsMeldung::ResetAngefordert);
 ?>

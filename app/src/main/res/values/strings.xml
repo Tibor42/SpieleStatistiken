@@ -122,5 +122,4 @@
     <string name="einstellungen_reset_dialog_btn_code_anfordern">Request code</string>
     <string name="einstellungen_reset_dialog_btn_kennwort_aendern">Change password</string>
     <string name="einstellungen_reset_dialog_btn_abbrechen">Cancel</string>
-
 </resources>

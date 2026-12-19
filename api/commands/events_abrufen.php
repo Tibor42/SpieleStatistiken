@@ -2,7 +2,7 @@
 $gruppenId = $body['gruppen_id'] ?? null;
 
 if (!$gruppenId) {
-    json_response(400, ['fehler' => 'gruppen_id fehlt']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'events_abrufen: gruppen_id fehlt');
 }
 
 pruefeFreischaltung($db, $gruppenId);

@@ -4,7 +4,7 @@ $vorname = trim($body['vorname'] ?? '');
 $nachname = trim($body['nachname'] ?? '');
 
 if (!$gruppenId || empty($vorname)) {
-    json_response(400, ['fehler' => 'gruppen_id und vorname sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'spieler_erstellen: gruppen_id oder vorname fehlt');
 }
 
 pruefeFreischaltung($db, $gruppenId);

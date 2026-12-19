@@ -8,13 +8,13 @@ $endzeit = trim($body['endzeit'] ?? '');
 $teilnehmer = $body['teilnehmer'] ?? [];
 
 if (!$gruppenId || empty($datum) || !$anzahlSpiele) {
-    json_response(400, ['fehler' => 'gruppen_id, datum und anzahl_spiele sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'events_erstellen: gruppen_id, datum oder anzahl_spiele fehlt');
 }
 
 pruefeFreischaltung($db, $gruppenId);
 
 if (count($teilnehmer) < 2) {
-    json_response(400, ['fehler' => 'Mindestens 2 Teilnehmer erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'events_erstellen: weniger als 2 Teilnehmer');
 }
 
 try {
@@ -37,10 +37,10 @@ try {
     }
 
     $db->commit();
-    json_response(201, ['id' => $eventId, 'nachricht' => 'Event erfolgreich erstellt']);
+    meldung_response(ErfolgsMeldung::EventErstellt, [], ['id' => $eventId]);
 
 } catch (PDOException $e) {
     $db->rollBack();
-    json_response(500, ['fehler' => 'Datenbankfehler: ' . $e->getMessage()]);
+    meldung_mit_log(FehlerMeldung::Serverfehler, 'events_erstellen: ' . $e->getMessage());
 }
 ?>

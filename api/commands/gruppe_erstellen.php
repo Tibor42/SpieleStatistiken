@@ -8,20 +8,27 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 if (empty($name) || empty($kennwort)) {
-    json_response(400, ['fehler' => 'Name und Kennwort sind erforderlich']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'gruppe_erstellen: Name oder Kennwort fehlt');
 }
 
 $kennwortHash = kennwort_hash($kennwort);
 
-$stmt = $db->prepare("INSERT INTO spstat_gruppen (name, kennwort_hash, email) VALUES (?, ?, ?)");
-$stmt->execute([$name, $kennwortHash, $email]);
-$id = $db->lastInsertId();
+try {
+    $stmt = $db->prepare("INSERT INTO spstat_gruppen (name, kennwort_hash, email) VALUES (?, ?, ?)");
+    $stmt->execute([$name, $kennwortHash, $email]);
+    $id = $db->lastInsertId();
+} catch (PDOException $e) {
+    // 1062 = Duplicate entry: Gruppenname ist UNIQUE
+    if (($e->errorInfo[1] ?? null) == 1062) {
+        meldung_response(FehlerMeldung::GruppeExistiert);
+    }
+    throw $e;
+}
 
-json_response(201, [
+meldung_response(ErfolgsMeldung::GruppeErstellt, [$name], [
     'id' => $id,
     'name' => $name,
     'freigeschaltet' => false,
     'email' => $email,
-    'nachricht' => 'Gruppe erfolgreich erstellt'
 ]);
 ?>

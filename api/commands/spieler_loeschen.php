@@ -3,7 +3,7 @@ $spielerId = $body['id'] ?? null;
 $gruppenId = $body['gruppen_id'] ?? null;
 
 if (!$spielerId) {
-    json_response(400, ['fehler' => 'id fehlt']);
+    meldung_mit_log(FehlerMeldung::UngueltigeAnfrage, 'spieler_loeschen: id fehlt');
 }
 
 pruefeFreischaltung($db, $gruppenId);
@@ -11,8 +11,8 @@ pruefeFreischaltung($db, $gruppenId);
 try {
     $stmt = $db->prepare("DELETE FROM spstat_spieler WHERE id = ? AND gruppen_id = ?");
     $stmt->execute([$spielerId, $gruppenId]);
-    json_response(200, ['nachricht' => 'Spieler gelöscht']);
+    meldung_response(ErfolgsMeldung::SpielerGeloescht);
 } catch (PDOException $e) {
-    json_response(409, ['fehler' => 'Spieler kann nicht gelöscht werden – noch Events vorhanden']);
+    meldung_response(FehlerMeldung::SpielerHatEvents);
 }
 ?>
