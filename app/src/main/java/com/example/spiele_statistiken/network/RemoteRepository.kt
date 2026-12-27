@@ -1,8 +1,35 @@
 package com.example.spiele_statistiken.network
 
+import com.google.gson.Gson
+import com.google.gson.JsonParseException
+import retrofit2.HttpException
+import java.io.IOException
+
 class RemoteRepository {
 
     private val api = RetrofitClient.apiService
+    private val gson: Gson = Gson()
+
+    // Liest den Meldungs-Code aus dem Fehler-Body einer HttpException
+    // (Status 4xx/5xx). Ist der Body leer oder kein gültiges JSON (z. B. eine
+    // HTML-Fehlerseite des Hosters), kommt eine MeldungResponse ohne Code
+    // zurück -> die App zeigt den allgemeinen Fehlertext.
+    fun meldungAusFehler(e: HttpException): MeldungResponse {
+        // errorBody().string() lässt sich nur einmal lesen
+        val text: String? = try {
+            e.response()?.errorBody()?.string()
+        } catch (io: IOException) {
+            null
+        }
+        if (text.isNullOrBlank()) {
+            return MeldungResponse()
+        }
+        return try {
+            gson.fromJson(text, MeldungResponse::class.java) ?: MeldungResponse()
+        } catch (j: JsonParseException) {
+            MeldungResponse()
+        }
+    }
 
     // Gruppen
     suspend fun gruppeErstellen(name: String, kennwort: String): GruppeResponse {

@@ -122,4 +122,10 @@
     <string name="einstellungen_reset_dialog_btn_code_anfordern">Request code</string>
     <string name="einstellungen_reset_dialog_btn_kennwort_aendern">Change password</string>
     <string name="einstellungen_reset_dialog_btn_abbrechen">Cancel</string>
+    <!-- Meldungen vom Server / Netzwerk (Zuordnung in ui/MeldungsTexte.kt) -->
+    <string name="fehler_allgemein">Something went wrong. Please try again later.</string>
+    <string name="fehler_keine_verbindung">No connection to the server. Please check your internet connection.</string>
+    <string name="fehler_login_fehlgeschlagen">Login failed. Please check the group name and password.</string>
+    <string name="fehler_zu_viele_versuche">Too many attempts. Please wait a moment and try again.</string>
+    <string name="meldung_gruppe_beigetreten">Successfully joined the group “%1$s”.</string>
 </resources>

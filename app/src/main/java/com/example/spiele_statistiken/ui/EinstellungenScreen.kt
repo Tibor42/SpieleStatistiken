@@ -25,6 +25,10 @@ fun EinstellungenScreen(
     var gruppenName by remember { mutableStateOf("") }
     var kennwort by remember { mutableStateOf("") }
     var meldung by remember { mutableStateOf("") }
+    // neue Meldungen: Ressourcen-ID + Platzhalterwerte (Übergang: meldung als
+    // String bleibt, bis alle Aufrufe umgestellt sind)
+    var meldungId: Int? by remember { mutableStateOf<Int?>(null) }
+    var meldungParameter: List<Any> by remember { mutableStateOf<List<Any>>(emptyList()) }
     var istFehler by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
     var zeigeResetDialog by remember { mutableStateOf(false) }
@@ -84,7 +88,9 @@ fun EinstellungenScreen(
                             showEmailForm = true
                             gruppenName = ""
                             kennwort = ""
-                            meldung = " -- Logged out and local mode is active -- "
+                            meldung = ""
+                            meldungId = R.string.einstellungen_screen_info_abgemeldet
+                            meldungParameter = emptyList()
                             istFehler = false
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -214,9 +220,11 @@ fun EinstellungenScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (meldung.isNotEmpty()) {
+            val meldungText: String? = meldungId?.let { stringResource(it, *meldungParameter.toTypedArray()) }
+                ?: meldung.ifEmpty { null }
+            if (meldungText != null) {
                 Text(
-                    text = meldung,
+                    text = meldungText,
                     color = if (istFehler) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.primary
                 )
@@ -233,6 +241,8 @@ fun EinstellungenScreen(
                                 viewModel.gruppeErstellen(gruppenName.trim(), kennwort.trim()) { ergebnis ->
                                     isLoading = false
                                     meldung = ergebnis.nachricht
+                                    meldungId = null
+                                    meldungParameter = emptyList()
                                     istFehler = !ergebnis.erfolg
                                     if (ergebnis.erfolg && ergebnis.gruppenId != null) {
                                         prefs.syncModus = "online"
@@ -256,7 +266,9 @@ fun EinstellungenScreen(
                                 isLoading = true
                                 viewModel.gruppeBeitreten(gruppenName.trim(), kennwort.trim()) { ergebnis ->
                                     isLoading = false
-                                    meldung = ergebnis.nachricht
+                                    meldung = ""
+                                    meldungId = ergebnis.nachrichtRessourceId
+                                    meldungParameter = ergebnis.nachrichtParameter
                                     istFehler = !ergebnis.erfolg
                                     if (ergebnis.erfolg && ergebnis.gruppenId != null) {
                                         prefs.syncModus = "online"

@@ -36,12 +36,23 @@ data class GruppeResponse(
     val freigeschaltet: Boolean = false,
     val nachricht: String? = null,
     val hinweis: String? = null,
-    val email: String? = null
+    val email: String? = null,
+    val meldung: String? = null,
+    // nullable: Gson ignoriert Kotlin-Standardwerte, ein fehlendes Feld wird null
+    val parameter: List<String>? = null
+)
+
+// Fehler-Body aller Commands (meldung_response im PHP-Backend).
+// Alle Felder mit Standardwert -> parameterloser Konstruktor, damit Gson
+// fehlende Felder korrekt als null anlegt.
+data class MeldungResponse(
+    val meldung: String? = null,
+    val parameter: List<String>? = null
 )
 
 data class GruppenErgebnis(
     val erfolg: Boolean,
-    val nachricht: String,
+    val nachricht: String = "",
     val gruppenId: Long? = null,
     val freigeschaltet: Boolean = false,
     @StringRes
