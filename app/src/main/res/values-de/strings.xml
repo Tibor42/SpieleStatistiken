@@ -115,5 +115,11 @@
     <string name="einstellungen_reset_dialog_btn_code_anfordern">Code anfordern</string>
     <string name="einstellungen_reset_dialog_btn_kennwort_aendern">Kennwort ändern</string>
     <string name="einstellungen_reset_dialog_btn_abbrechen">Abbrechen</string>
+    <!-- Meldungen vom Server / Netzwerk (Zuordnung in ui/MeldungsTexte.kt) -->
+    <string name="fehler_allgemein">Etwas ist schiefgelaufen. Bitte versuche es später erneut.</string>
+    <string name="fehler_keine_verbindung">Keine Verbindung zum Server. Bitte prüfe die Internetverbindung.</string>
+    <string name="fehler_login_fehlgeschlagen">Anmeldung fehlgeschlagen. Bitte Gruppenname und Kennwort prüfen.</string>
+    <string name="fehler_zu_viele_versuche">Zu viele Versuche. Bitte kurz warten und erneut versuchen.</string>
+    <string name="meldung_gruppe_beigetreten">Erfolgreich der Gruppe „%1$s“ beigetreten.</string>
 </resources>
 

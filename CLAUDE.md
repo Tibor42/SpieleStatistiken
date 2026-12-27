@@ -116,32 +116,63 @@ Getroffene Entscheidungen:
 - Unbekannte Server-Codes (z. B. bei älterer App-Version) zeigen ebenfalls
   den allgemeinen Fehlertext.
 
-Stand: Alle festen UI-Texte sind umgestellt (`NeuesEventScreen`,
-`EventsScreen`, `StatistikScreen`, `SpielerDetailScreen`, `SpielTypScreen`,
-`EinstellungenScreen` inkl. Reset-Dialog, `AboutScreen`, Bottom-Navigation).
+Umsetzung der Server-Meldungen (Muster, an `gruppeBeitreten` erprobt):
+- PHP: `api/meldungen.inc.php` mit zwei Backed Enums `FehlerMeldung` /
+  `ErfolgsMeldung` (Interface `Meldung`, HTTP-Status per `match` in
+  `status()`). Antworten nur über `meldung_response($meldung, $parameter,
+  $daten)` bzw. `meldung_mit_log(...)` (technische Details ins Server-Log).
+  JSON flach: Nutzdaten auf oberster Ebene plus `meldung` (Code) und
+  `parameter` (Platzhalterwerte als Liste).
+- App, Netzwerkschicht: Fehler-Body (4xx/5xx) in `MeldungResponse`
+  (`meldung`, `parameter`). `RemoteRepository.meldungAusFehler(HttpException)`
+  liest ihn genau einmal; leer/kein JSON → `MeldungResponse()` ohne Code.
+- Response-Felder, die fehlen können, sind nullable (`List<String>?`):
+  Gson ignoriert Kotlin-Standardwerte. Server-Parameter immer als
+  `List<String>`; Umwandlung in Zahlen (für `%d`) erst im `when`-Zweig des
+  jeweiligen Codes.
+- App, Darstellung: `ui/MeldungsTexte.kt`, `meldungZuRessource(code,
+  standard)` — zentrale Zuordnung Code → `R.string`, Gegenstück zu
+  `meldungen.inc.php`. Neue Codes an beiden Stellen eintragen.
+- Ergebnisklassen tragen `nachrichtRessourceId: Int?` und
+  `nachrichtParameter: List<Any>`; Anzeige mit
+  `stringResource(id, *parameter.toTypedArray())`.
+- `catch`-Reihenfolge im ViewModel: `HttpException` (Code aus dem Body) →
+  `IOException` (`fehler_keine_verbindung`) → `CancellationException`
+  (weiterwerfen) → `Exception` (`fehler_allgemein`). Kein `e.message` mehr
+  in der Anzeige.
+- Prefix `meldung_` für Erfolgsmeldungen vom Server.
+- Deploy-Reihenfolge: erst App, dann Server — die neue App kommt mit
+  beiden Server-Ständen zurecht, die alte nicht mit dem neuen.
+
+Stand: Alle festen UI-Texte sind umgestellt. PHP-Backend vollständig auf
+Meldungs-Codes umgestellt und deployed. App: `gruppeBeitreten` und die
+Abmelde-Meldung im `EinstellungenScreen` nutzen das neue Muster.
 
 Noch offen:
-- Rückmeldungen vom Server (`ergebnis.nachricht`): PHP-Commands auf feste
-  Codes umstellen, App übersetzt die Codes in String-Ressourcen (siehe
-  Entscheidungen oben). Betrifft vor allem `EinstellungenScreen` und die
-  Callbacks im ViewModel.
-- Meldungen aus dem ViewModel als String: `_spielTypFehler` ("… kann nicht
-  gelöscht werden", mit Spieltyp-Namen) und die Ersatztexte in
-  `gruppeErstellen` / `gruppeBeitreten` / `"Fehler: ${e.message}"`.
-- `EinstellungenScreen`: „Abgemeldet – lokaler Modus aktiv" nutzt
-  übergangsweise `context.getString`, weil `meldung` auch Server-Texte
-  aufnimmt — mit der Umstellung der Ergebnisklassen auf Ressourcen-IDs
-  mitziehen.
+- Übrige ViewModel-Funktionen auf das Muster umstellen: `gruppeErstellen`
+  (`gruppe_existiert`, `gruppe_erstellt` mit Gruppennamen), E-Mail setzen,
+  Kennwort-Reset anfordern/durchführen, Spieler-/Spieltyp-/Event-Aktionen
+  (`AktionsErgebnis` um Ressourcen-ID/Parameter erweitern). Danach im
+  `EinstellungenScreen` den Übergangs-State `meldung: String` entfernen.
+- `_spielTypFehler` ("… kann nicht gelöscht werden") als Ressourcen-ID mit
+  dem Spieltyp-Namen als Platzhalter (Wert kommt aus der App).
 - `contentDescription`s: Bottom-Navigation in `MainActivity.kt` (Icons
   haben ein sichtbares Label → vermutlich dekorativ, `null`), Löschen-Icon
   im `SpielTypScreen` (braucht Text, idealerweise mit Spieltyp-Namen als
   Platzhalter).
+- In `spieltypen_abrufen`, `spieltyp_erstellen`, `spieltyp_aktualisieren`,
+  `spieler_aktualisieren` (und `spieltyp_loeschen`) wird
+  `pruefeFreischaltung($db, $gruppenId)` vor der Prüfung auf fehlende
+  `gruppen_id` aufgerufen → TypeError → `serverfehler` (500) statt
+  `ungueltige_anfrage` (400).
 
-Noch zu klären:
-- Wie transportieren `AktionsErgebnis` / `GruppenErgebnis` Ressourcen-ID
-  plus Platzhalterwerte (bisher `nachricht: String`)?
-- Ersatz für `"Fehler: ${e.message}"` im ViewModel (technischer,
-  unübersetzbarer Text) — z. B. nach Exception-Art unterscheiden.
+Direkt nach Schritt 5 — Zeiterfassung aus der UI entfernen:
+Beginn- und Endzeit eines Spiels zu erfassen hat sich in Tests als unnötig
+und eher lästig erwiesen. Im `NeuesEventScreen` die Buttons "Spiel starten"
+/ "Spiel beenden" entfernen, nur das Datumsfeld bleibt. Datenstruktur
+(Spalten, API) bleibt erhalten, neue Events speichern keine Zeiten. Die
+Anzeige im `EventsScreen` zeigt Zeiten nur, wenn vorhanden (prüft aktuell
+`isNotEmpty()` — in Schritt 7 werden fehlende Zeiten `null`).
 
 **Schritt 6 — Umbau Spieler-Verwaltung.** Spieler-Verwalten und neuen Spieler hinzufügen aus dem Neues Spiel-Event Screen entfernen und über die Einstellungen umsetzen - als eigene Seite (wie Spiel-Typen verwalten) und in "Einstellungen" einen Button / Link
 Dann könnte S.Typen (Spiel Typen = "Spiel-Typen verwalten") auch in dieses Menu und in der Navigation verblieben: Neues Event | Events | Statistik | Einstellungen (Verwaltung? oder ein Burger-Icon?)
@@ -226,6 +257,9 @@ Veröffentlichung im Play Store nötig ist.
 - Open-Source-Lizenzhinweise in der App anzeigen (u. a. Retrofit,
   Apache 2.0).
 - About-Seite scrollbar machen (`verticalScroll`), da sie länger wird.
+- `HttpLoggingInterceptor` in `RetrofitClient` loggt mit `Level.BODY` alle
+  Request-Bodys ins Logcat, also auch Kennwörter. Vor der Veröffentlichung
+  entfernen oder nur im Debug-Build aktivieren (`BuildConfig.DEBUG`).
 
 **Schritt 9 — Feinschliff.** Datumseingabe international machen (auch MM/DD/YYYY akzeptieren etc.)
 Löschen von Spiel-Events geht aktuell immer, vielleicht am gleichen Tag direkt zulassen und sonst vor dem löschen einmal rückfragen "spiel-eintrag löschen?"

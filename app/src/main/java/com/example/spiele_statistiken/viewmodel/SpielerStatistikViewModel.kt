@@ -11,8 +11,15 @@ import com.example.spiele_statistiken.data.SpielEvent
 import com.example.spiele_statistiken.data.SpielEventTeilnehmer
 import com.example.spiele_statistiken.data.SpielTyp
 import com.example.spiele_statistiken.data.TeilnehmerMitTyp
+import com.example.spiele_statistiken.R
+import com.example.spiele_statistiken.network.GruppeResponse
 import com.example.spiele_statistiken.network.GruppenErgebnis
+import com.example.spiele_statistiken.network.MeldungResponse
 import com.example.spiele_statistiken.network.RemoteRepository
+import com.example.spiele_statistiken.ui.meldungZuRessource
+import kotlinx.coroutines.CancellationException
+import retrofit2.HttpException
+import java.io.IOException
 import com.example.spiele_statistiken.network.TeilnehmerRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -173,17 +180,44 @@ class SpielerStatistikViewModel(application: Application) : AndroidViewModel(app
     fun gruppeBeitreten(name: String, kennwort: String, callback: (GruppenErgebnis) -> Unit) {
         viewModelScope.launch {
             try {
-                val response = remoteRepository.gruppeBeitreten(name, kennwort)
+                val response: GruppeResponse = remoteRepository.gruppeBeitreten(name, kennwort)
                 _syncModus.value = "online"
                 prefs.email = response.email ?: ""
                 callback(GruppenErgebnis(
-                    true,
-                    response.nachricht ?:"Erfolgreich der Gruppe '${response.name}' beigetreten!",
-                    response.id,
-                    freigeschaltet = response.freigeschaltet
+                    erfolg = true,
+                    gruppenId = response.id,
+                    freigeschaltet = response.freigeschaltet,
+                    // ohne Code (z. B. alte Server-Version) trotzdem die Erfolgsmeldung
+                    nachrichtRessourceId = meldungZuRessource(
+                        response.meldung,
+                        standard = R.string.meldung_gruppe_beigetreten
+                    ),
+                    // Platzhalter %1$s braucht den Gruppennamen, auch ohne Server-Parameter
+                    nachrichtParameter = response.parameter ?: listOf(response.name)
                 ))
+            } catch (e: HttpException) {
+                // Server hat mit 4xx/5xx geantwortet: Code aus dem Fehler-Body
+                val meldung: MeldungResponse = remoteRepository.meldungAusFehler(e)
+                callback(GruppenErgebnis(
+                    erfolg = false,
+                    nachrichtRessourceId = meldungZuRessource(meldung.meldung),
+                    nachrichtParameter = meldung.parameter.orEmpty()
+                ))
+            } catch (e: IOException) {
+                // Server nicht erreicht: kein Netz, DNS, Zeitüberschreitung
+                callback(GruppenErgebnis(
+                    erfolg = false,
+                    nachrichtRessourceId = R.string.fehler_keine_verbindung
+                ))
+            } catch (e: CancellationException) {
+                // Abbruch der Coroutine nicht verschlucken
+                throw e
             } catch (e: Exception) {
-                callback(GruppenErgebnis(false, "Fehler: ${e.message}"))
+                // z. B. ungültiges JSON in einer Erfolgsantwort
+                callback(GruppenErgebnis(
+                    erfolg = false,
+                    nachrichtRessourceId = R.string.fehler_allgemein
+                ))
             }
         }
     }
